@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secrets & Heavy Quant Data
+.env
+.venv/
+data/
+chroma_db/
+*.parquet
+*.duckdb
+*.pkl
+*.joblib
