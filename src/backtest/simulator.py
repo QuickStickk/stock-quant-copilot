@@ -1,4 +1,5 @@
 import math
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
@@ -20,7 +21,11 @@ TOP_K = 5
 ROUND_TRIP_COST_BPS = 20.0  # 0.20% round-trip spread + slippage + fees
 
 
-def generate_oos_predictions(df: pl.DataFrame) -> pl.DataFrame:
+def generate_oos_predictions(
+    df: pl.DataFrame,
+    features: list[str] = RANK_COLS,
+    relabel: Callable[[pl.DataFrame], pl.DataFrame] | None = None,
+) -> pl.DataFrame:
     """Stitch strictly out-of-sample walk-forward predictions (zero peeking)."""
     trainable = add_quintile_labels(df.drop_nulls(subset=["target_excess_20d"]))
     all_dates = trainable["date"].unique().sort().to_list()
@@ -38,8 +43,10 @@ def generate_oos_predictions(df: pl.DataFrame) -> pl.DataFrame:
         if test_fold.is_empty():
             continue
 
-        model = _fit_ranker(train_fold)
-        preds = model.predict(test_fold.select(RANK_COLS).to_numpy())
+        if relabel:  # label-shuffle baseline: training labels only
+            train_fold = relabel(train_fold)
+        model = _fit_ranker(train_fold, features)
+        preds = model.predict(test_fold.select(features).to_numpy())
         oos_frames.append(test_fold.with_columns(pl.Series("ai_score", preds)))
 
     return pl.concat(oos_frames).sort(["date", "ticker"])

@@ -39,7 +39,9 @@ def add_quintile_labels(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _fit_ranker(train_df: pl.DataFrame) -> lgb.LGBMRanker:
+def _fit_ranker(
+    train_df: pl.DataFrame, features: list[str] = RANK_COLS
+) -> lgb.LGBMRanker:
     train_df = train_df.sort(["date", "ticker"])
     groups = train_df.group_by("date", maintain_order=True).len()["len"].to_list()
 
@@ -55,7 +57,7 @@ def _fit_ranker(train_df: pl.DataFrame) -> lgb.LGBMRanker:
         verbose=-1,
     )
     model.fit(
-        train_df.select(RANK_COLS).to_numpy(),
+        train_df.select(features).to_numpy(),
         train_df["relevance"].to_numpy(),
         group=groups,
     )

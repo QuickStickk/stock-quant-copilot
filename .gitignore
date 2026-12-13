@@ -231,3 +231,7 @@ chroma_db/
 *.duckdb
 *.pkl
 *.joblib
+
+# Local environment files (may hold contact email / API keys)
+.env.*
+!.env.example
