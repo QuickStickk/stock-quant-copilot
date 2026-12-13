@@ -4,7 +4,23 @@ import polars as pl
 import yfinance as yf
 
 RAW_DIR = Path("data/raw")
-STARTER_TICKERS = ["SPY", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"]
+STARTER_TICKERS = [
+    "SPY",  # Benchmark
+    # Tech & Semis
+    "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "AVGO",
+    # Financials
+    "JPM", "V", "MA", "BAC", "GS",
+    # Healthcare
+    "UNH", "LLY", "JNJ", "ABBV", "MRK",
+    # Consumer
+    "COST", "WMT", "PG", "KO", "HD",
+    # Industrials & Defense
+    "CAT", "DE", "HON", "UNP", "LMT",
+    # Energy & Materials
+    "XOM", "CVX", "COP", "SLB", "SHW",
+    # Utilities, Comm & REITs
+    "NEE", "SO", "NFLX", "AMT",
+]
 
 
 def fetch_daily_prices(tickers: list[str], start_date: str = "2018-01-01") -> Path:
