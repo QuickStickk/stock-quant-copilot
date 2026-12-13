@@ -20,10 +20,18 @@ A leak-free Walk-Forward Quantitative ML Stock Ranking & Backtesting Engine in P
 - Keep line lengths <= 88 chars and imports sorted (`ruff` rules `E`, `F`, `I`, `B`, `UP`).
 
 ## V1 Baseline Scoreboard (The Honest Bar to Beat)
+Full table: `reports/v2_phase1_ablation.md`. Data downloaded `2026-12-13`.
+
 - Walk-Forward Out-of-Sample Rank IC (`2022–2026`, 21-day embargo):
-  - Mean Rank IC: `+0.0221` (`2022`: `+0.0029`, `2023`: `+0.0446`, `2024`: `+0.0558`, `2025`: `+0.0674`, `2026`: `-0.0602` regime inversion)
-- Walk-Forward Portfolio (`2022-01-03` -> `2026-11-12`, Top 5 equal-weight, 20d hold, 20 bps turnover fee):
-  - Net Growth of $10k: `$23,495.08` (`18.96%` CAGR, `0.89` Sharpe, `-17.10%` Max DD, `58.1%` win rate) vs `SPY` `$15,729.98` (`9.64%` CAGR, `0.69` Sharpe, `-18.99%` Max DD).
+  - V1 Mean Rank IC: `+0.0221` (`2022`: `+0.0029`, `2023`: `+0.0446`, `2024`: `+0.0558`, `2025`: `+0.0674`, `2026`: `-0.0602`)
+  - Noise bar: 95th percentile of 20 shuffled-label runs is `+0.0267` (V2 feature set). **V1 does not clear it.**
+  - Volatility only (no model): `+0.0691`. V2 Phase 1: `+0.0077`, failed its pass rule.
+- Walk-Forward Portfolio (`2022-01-03` -> `2026-11-12`, Top 5 equal-weight, 20d hold, 20 bps turnover fee). **Median [min, max] over all 20 start days**, drawdown marked daily:
+  - V1: `27.4%` CAGR [`13.9%`, `35.0%`], `1.22` Sharpe, `-26.2%` Max DD.
+  - Volatility only: `29.0%` CAGR, `1.15` Sharpe, `-31.8%` Max DD.
+  - Equal weight, all 35 (no fees): `17.8%` CAGR, `1.34` Sharpe, `-16.1%` Max DD.
+  - `SPY` (no fees): `11.4%` CAGR, `0.80` Sharpe, `-22.2%` Max DD.
+- Never judge a change on a single start day: compare with `src/backtest/ablation.py`, and fix the pass rule before looking at results.
 
 ## Non-Negotiable Quant Anti-Leakage Laws
 1. **Strict Point-in-Time Joins (`join_asof` backward ONLY):** Fundamental/SEC EDGAR metrics MUST be joined on their public `filed` date (never fiscal `end` date). News sentiment MUST be timestamped strictly prior to market close of signal date `t`.
