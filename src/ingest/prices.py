@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import polars as pl
 import yfinance as yf
 

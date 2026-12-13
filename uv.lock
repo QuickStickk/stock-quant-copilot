@@ -813,7 +813,7 @@ wheels = [
 [[package]]
 name = "stock-quant-copilot"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "duckdb" },
     { name = "pandas" },

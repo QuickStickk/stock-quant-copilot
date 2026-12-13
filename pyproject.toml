@@ -1,10 +1,8 @@
 [project]
 name = "stock-quant-copilot"
 version = "0.1.0"
-description = "Add your description here"
-authors = [
-    { name = "SRonaldooo", email = "152363233+SRonaldooo@users.noreply.github.com" }
-]
+description = "Hybrid Quant-ML (LightGBM + FinBERT) & RAG stock research copilot"
+readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=2.0.1",
@@ -14,15 +12,11 @@ dependencies = [
     "yfinance>=1.8.0",
 ]
 
-[project.scripts]
-stock-quant-copilot = "stock_quant_copilot:main"
-
-[build-system]
-requires = ["uv_build>=0.13.15,<0.14.0"]
-build-backend = "uv_build"
-
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
