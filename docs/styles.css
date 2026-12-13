@@ -1,0 +1,134 @@
+:root {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #303030;
+  --border: rgba(255, 255, 255, 0.1);
+  --blue: #338ced;
+  --good: #0aac23;
+  --critical: #eb6263;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 24px; }
+h1 { font-size: 1.6rem; margin: 0 0 8px; line-height: 1.25; }
+h2 { font-size: 1.05rem; margin: 0 0 4px; }
+h3 { font-size: 0.95rem; margin: 18px 0 8px; }
+a { color: var(--blue); }
+.muted, .hint { color: var(--ink-2); }
+.hint { font-size: 0.85rem; margin: 2px 0 8px; }
+
+.disclaimer {
+  border-left: 3px solid #fbb315;
+  padding: 6px 12px;
+  background: var(--surface);
+  margin: 0 0 16px;
+}
+
+nav { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--grid); }
+nav button {
+  background: none;
+  color: var(--ink-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); }
+
+main { padding-top: 16px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 800px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+select {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+  max-width: 100%;
+}
+input[type="range"] { flex: 1; min-width: 160px; max-width: 420px; accent-color: var(--blue); }
+
+.chart { width: 100%; height: 340px; }
+.chart.short { height: 180px; }
+.chart.tall { height: 560px; }
+
+.bar-row { margin-bottom: 12px; }
+.bar-label { display: flex; justify-content: space-between; gap: 8px; }
+.bar-track { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--blue); border-radius: 0 4px 4px 0; }
+.reason { color: var(--ink-2); font-size: 0.8rem; margin: 2px 0 0; }
+
+.metric { padding: 8px 0; border-top: 1px solid var(--grid); }
+.metric-head { display: flex; justify-content: space-between; gap: 8px; }
+.metric strong { font-variant-numeric: tabular-nums; }
+
+.note {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  border-left: 3px solid var(--grid);
+  padding-left: 10px;
+}
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child, #board th:nth-child(2), #board td:nth-child(2) { text-align: left; }
+td { font-variant-numeric: tabular-nums; }
+th button { background: none; border: 0; color: var(--ink-2); font: inherit; cursor: pointer; padding: 0; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+
+.verdict ul { list-style: none; padding: 0; margin: 0; }
+.pass::before { content: "✓ passed: "; color: var(--good); }
+.fail::before { content: "✗ failed: "; color: var(--critical); }
+
+.tip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-2);
+  background: none;
+  color: var(--ink-2);
+  font: 11px/1 system-ui, sans-serif;
+  cursor: help;
+  vertical-align: middle;
+  padding: 0;
+}
+#tooltip {
+  position: absolute;
+  max-width: 300px;
+  background: #262626;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.83rem;
+  z-index: 10;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.error { color: var(--critical); }
+footer { color: var(--ink-2); font-size: 0.83rem; padding-bottom: 32px; }

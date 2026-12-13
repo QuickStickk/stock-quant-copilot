@@ -89,3 +89,12 @@ def test_each_date_gets_its_own_permutation() -> None:
 
     orders = {tuple(g["relevance"]) for _, g in mixed.group_by("date")}
     assert len(orders) > 15
+
+
+def test_daily_equity_path_is_returned_with_its_dates() -> None:
+    result = simulate(scores({}), price_table(), "score", offset=0, top_k=1)
+
+    assert result.dates == DAYS
+    assert len(result.curve) == len(result.dates)
+    assert result.curve[0] == 1.0
+    assert result.curve[-1] == pytest.approx(result.final)

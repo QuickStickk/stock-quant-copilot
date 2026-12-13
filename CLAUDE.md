@@ -10,6 +10,14 @@ A leak-free Walk-Forward Quantitative ML Stock Ranking & Backtesting Engine in P
   2. `uv run python src/features/technicals.py`
   3. `uv run python src/models/ranker.py`
   4. `uv run python src/backtest/simulator.py`
+- V2 and dashboard (after the above):
+  1. `uv run --env-file .env python src/ingest/point_in_time.py`
+  2. `uv run python src/features/dataset.py`
+  3. `uv run python src/backtest/ablation.py`
+  4. `uv run python src/site/export_data.py` (writes `docs/data.json`)
+- `docs/` is the public GitHub Pages site: static HTML/CSS/JS, no build step.
+  `data.json` must stay under 600 KB, hold no `.env` values, and publish prices
+  rebased to 100 only. Regenerate it with the exporter; never edit it by hand.
 - Quality gate (MUST pass with zero errors before finishing any task):
   - `uv run ruff check --fix .`
   - `uv run pytest`

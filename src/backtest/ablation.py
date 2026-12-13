@@ -53,6 +53,8 @@ class Result:
     sharpe: float
     max_drawdown: float
     final: float
+    dates: list[date]  # one per point of `curve`
+    curve: np.ndarray  # daily equity, starting at 1.0
 
 
 def simulate(
@@ -71,8 +73,9 @@ def simulate(
     calendar = prices["date"].to_list()
     position = {day: i for i, day in enumerate(calendar)}
     equity, path, returns, held = 1.0, [1.0], [], set()
+    rebalances = oos["date"].unique().sort().to_list()[offset::HOLDING_DAYS]
 
-    for day in oos["date"].unique().sort().to_list()[offset::HOLDING_DAYS]:
+    for day in rebalances:
         candidates = oos.filter(pl.col("date") == day)
         if score is not None:
             candidates = candidates.sort(score, descending=True).head(top_k)
@@ -91,11 +94,14 @@ def simulate(
 
     r = np.array(returns)
     curve = np.array(path)
+    first = position[rebalances[0]]
     return Result(
         cagr=equity ** (PERIODS_PER_YEAR / len(r)) - 1.0,
         sharpe=float(r.mean() / (r.std() + 1e-8) * math.sqrt(PERIODS_PER_YEAR)),
         max_drawdown=float(np.min(curve / np.maximum.accumulate(curve) - 1.0)),
         final=equity,
+        dates=calendar[first : first + len(curve)],
+        curve=curve,
     )
 
 
@@ -155,7 +161,24 @@ def _medians(ic: float, results: list[Result]) -> dict:
     }
 
 
-def run_ablation() -> Path:
+@dataclass
+class Ablation:
+    ics: dict[str, dict[int, float]]  # model -> year -> mean rank IC
+    books: dict[str, list[Result]]  # portfolio -> one result per start day
+    shuffled: list[float]  # mean IC of each shuffled-label run
+    checks: dict[str, bool]
+    span: str
+
+    @property
+    def mean_ic(self) -> dict[str, float]:
+        return {name: float(np.mean(list(v.values()))) for name, v in self.ics.items()}
+
+    @property
+    def p95(self) -> float:
+        return float(np.percentile(self.shuffled, 95))
+
+
+def compute_ablation() -> Ablation:
     data = pl.read_parquet(DATASET_PATH)
     raw = pl.read_parquet(PRICES_PATH)
     prices = raw.pivot(on="ticker", index="date", values="adj_close").sort("date")
@@ -194,14 +217,19 @@ def run_ablation() -> Path:
         _medians(mean_ic["V2 (all)"], books["V2 (all)"]),
         p95,
     )
+    return Ablation(ics, books, shuffled, checks, data_span(oos))
 
+
+def render_report(result: Ablation) -> str:
+    ics, books, shuffled = result.ics, result.books, result.shuffled
+    checks, mean_ic, p95 = result.checks, result.mean_ic, result.p95
     years = sorted(next(iter(ics.values())))
     first = books["V1 (technicals)"][0]
     lines = [
         "# V2 Phase 1 ablation",
         "",
         (
-            f"Out-of-sample {data_span(oos)}, 21-day embargo, top {TOP_K}, "
+            f"Out-of-sample {result.span}, 21-day embargo, top {TOP_K}, "
             f"{HOLDING_DAYS}-day hold, {ROUND_TRIP_COST_BPS:.0f} bps turnover fee. "
             "Last year is partial."
         ),
@@ -257,9 +285,14 @@ def run_ablation() -> Path:
         "- Start days overlap heavily, so the range is not a confidence interval.",
         "",
     ]
+    return "\n".join(lines)
+
+
+def run_ablation() -> Path:
+    report = render_report(compute_ablation())
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
-    print("\n".join(lines))
+    REPORT_PATH.write_text(report, encoding="utf-8")
+    print(report)
     return REPORT_PATH
 
 

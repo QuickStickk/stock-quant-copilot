@@ -8,6 +8,10 @@ reports a **negative result**.
 
 > ⚠️ **Disclaimer:** Strictly for **educational, software engineering, and quantitative research purposes**. Nothing in this repository constitutes financial or investment advice.
 
+**[▶ Open the interactive dashboard](https://quickstickk.github.io/stock-quant-copilot/)**
+— a report card per company, a quality-vs-cheapness map, and the `$10,000`
+replay with a start-day slider, each metric explained in plain English.
+
 ## 🔬 The result
 
 On 35 hand-picked S&P 500 leaders with a 20-trading-day horizon, **no model
@@ -130,7 +134,15 @@ uv run python src/features/dataset.py
 uv run python src/backtest/ablation.py
 ```
 
-Data is not committed. The figures above use data downloaded on 2026-12-13;
+Raw data is not committed. `docs/data.json`, which the dashboard reads, holds
+derived figures, including rebased prices. To rebuild and preview it:
+
+```bash
+uv run python src/site/export_data.py
+uv run python -m http.server --directory docs
+```
+
+The figures above use data downloaded on 2026-12-13;
 a later download will differ somewhat, because adjusted prices and filings change.
 
 ## 🗺️ Roadmap
